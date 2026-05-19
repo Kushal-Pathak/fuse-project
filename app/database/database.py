@@ -1,6 +1,7 @@
 import os
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.exc import SQLAlchemyError
 from dotenv import load_dotenv
 
 from app.core.logger import get_logger
@@ -17,6 +18,14 @@ if not DATABASE_URL:
 
 engine = create_engine(DATABASE_URL)
 
+try:
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
+    logger.info("Database connection established successfully")
+except SQLAlchemyError as exc:
+    logger.error(f"Database connection failed: {exc}")
+    raise
+
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
@@ -25,9 +34,11 @@ SessionLocal = sessionmaker(
 
 
 def get_db():
+    logger.info("Opening database session")
     db = SessionLocal()
 
     try:
         yield db
     finally:
         db.close()
+        logger.info("Database session closed")
