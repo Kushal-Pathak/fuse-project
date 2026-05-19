@@ -6,3 +6,4 @@ venv/
 postgres_data/
 app.log
 app.log.*
+.env.example
